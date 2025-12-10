@@ -1,0 +1,27 @@
+.env
+
+notes.md
+
+
+
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.mypy_cache
+.ruff_cache
+
+# Virtual environments
+.venv
+uv.lock
+
+
+# test
+notebooks
+artifacts
+
+# misc
+.vscode
