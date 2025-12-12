@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field
+from typing import Literal
 
-class Meal(BaseModel):
+class MealModel(BaseModel):
     name: str
     instructions: str
     ingredients: list[str]
@@ -16,7 +17,19 @@ class User(BaseModel):
     disliked_food: list[str] = Field(description="Food user dislikes or has allergy to")
     preferred_food: list[str] = Field(description="Food user prefers")
 
-class ActivateModels(BaseModel):
-    training: bool
-    food: bool
-    
+class TrainigModel(BaseModel):
+    trainig_type: Literal["gym", "outside", "recovery"] = Field(description="training type to route request among trainer agents.")
+    warm_up_excercies: list[str] = Field(description="list of warm up training excercices and clarifications.")
+    main_excercies: list[str] = Field(description="list of main excercices and clarifications to them.")
+    hitch_excercies: list[str] = Field(description="list of hitch excercices to slow down after the main excercices and clarifications to them.")
+    training_time: int = Field(
+        description="total training time in minutes",
+        le=300,
+    )
+
+class WeatherModel(BaseModel):
+    pass
+
+class MessageTopics(BaseModel):
+    training: bool = Field("The message contains a question about training activity.")
+    food: bool = Field("The message contains information about food.")
