@@ -40,6 +40,9 @@ class TrainigModel(BaseModel):
 class WeatherModel(BaseModel):
     pass
 
-class MessageTopics(BaseModel):
+class MessageTopicsModel(BaseModel):
     training: bool = Field("The message contains a question about training activity.")
     food: bool = Field("The message contains information about food.")
+
+class ValidTopicModel(BaseModel):
+    valid: bool = Field("Topic is valid or not.")

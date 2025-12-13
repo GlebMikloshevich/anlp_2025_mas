@@ -10,7 +10,9 @@ valid_question_prompt = (
     '- "I want to build muscles" - true\n'
     "- \"What's the weather?\" - false\n"
     '- "Tell me a joke" - false\n\n'
-    "return only true of false"
+
+    "{format_instructions}\n"
+    "Return only json."
 )
 
 user_profile_extraction_prompt = (

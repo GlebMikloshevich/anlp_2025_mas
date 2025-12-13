@@ -9,7 +9,7 @@ from langgraph.graph import (
 
 from const.agent_states import AgentState
 from const.const import LLM_RETRY
-from const.models import MessageTopics, User
+from const.models import MessageTopicsModel, User, ValidTopicModel
 from const.prompts import (
     message_topics_extraction_prompt,
     user_profile_extraction_prompt,
@@ -30,12 +30,20 @@ class UserProfileAgent(BaseAgent):
             partial_variables={"format_instructions": self.user_parser.get_format_instructions()},
         )
 
-        self.message_topics_parser = PydanticOutputParser(pydantic_object=MessageTopics)
+        self.message_topics_parser = PydanticOutputParser(pydantic_object=MessageTopicsModel)
         self.message_topics_prompt_template = PromptTemplate(
             template=message_topics_extraction_prompt,
             input_variables=["message"],
             partial_variables={"format_instructions": self.message_topics_parser.get_format_instructions()},
         )
+
+        self.valid_topic_parser = PydanticOutputParser(pydantic_object=ValidTopicModel)
+        self.valid_question_prompt_template = PromptTemplate(
+            template=valid_question_prompt,
+            input_variables=["message"],
+            partial_variables={"format_instructions": self.valid_topic_parser.get_format_instructions()},
+        )
+
         self._compile_graph()
 
     def _compile_graph(self) -> None:
@@ -67,29 +75,25 @@ class UserProfileAgent(BaseAgent):
 
     def validate_topic(self, state: AgentState) -> AgentState:
         message_text = get_last_human_message(state["messages"])
-        prompt = valid_question_prompt.format(
-            message=message_text,
-        )
+        valid_question_chain = self.valid_question_prompt_template | self.llm | self.valid_topic_parser
 
-        response = self.llm.invoke(prompt).content.strip().lower()
-        ai_message = AIMessage(content=response)
-        # TODO(Gleb): use pydantic model
-        if response == "true" or response == "yes":
-            return {
-                **state,
-                "messages": [ai_message],
-                "valid": True,
-            }
-        else:
-            return {
-                **state,
-                "messages":[ai_message],
-                "valid": False,
-                "system_message": (
-                    "Sorry, I'm jsut a training agent and my boss doesn't allow me "
-                    "to answer questions other than training and diet =("
-                ),
-            }
+        for _ in range(LLM_RETRY):
+            try:
+                valid_question = valid_question_chain.invoke({"message": message_text})
+                return {
+                    **state,
+                    "valid": valid_question.valid,
+                }
+            except:
+                message_text += " "  # NOTE: abuse llm caching
+        return {
+            **state,
+            "valid": False,
+            "system_message": (
+                "Sorry, I'm jsut a training agent and my boss doesn't allow me "
+                "to answer questions other than training and diet =("
+            ),
+        }
 
     def extract_topics(self, state: AgentState) -> AgentState:
         message_text = get_last_human_message(state["messages"])
@@ -97,11 +101,8 @@ class UserProfileAgent(BaseAgent):
         for _ in range(LLM_RETRY):
             try:
                 parsed_topics = message_topic_extraction_chain.invoke({"message": message_text})
-                # ai_message = AIMessage(content=parsed_topics)
-
                 return {
                     **state,
-                    # "messages": [ai_message],
                     "message_topics": parsed_topics,
                 }
             except:
@@ -123,10 +124,8 @@ class UserProfileAgent(BaseAgent):
         for _ in range(LLM_RETRY):
             try:
                 parsed_user = user_parser_chain.invoke({"message": message_text})
-                # ai_message = AIMessage(content=parsed_user.content)
                 return {
                     **state,
-                    # "messages": [ai_message],
                     "user_profile": parsed_user,
                 }
             except:

@@ -7,7 +7,7 @@ from typing import (
 from langchain_core.messages import BaseMessage
 from langgraph.graph.message import add_messages
 
-from const.models import MessageTopics, User
+from const.models import MessageTopicsModel, User
 
 class AgentState(TypedDict):
     messages: Annotated[Sequence[BaseMessage], add_messages]
@@ -15,4 +15,4 @@ class AgentState(TypedDict):
     valid: bool
     error: str | None
     system_message: str | None
-    message_topics: MessageTopics | None
+    message_topics: MessageTopicsModel | None
