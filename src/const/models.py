@@ -1,5 +1,6 @@
-from pydantic import BaseModel, Field
 from typing import Literal
+
+from pydantic import BaseModel, Field
 
 class MealModel(BaseModel):
     name: str
@@ -16,12 +17,21 @@ class User(BaseModel):
     city: str | None = Field(description="City of residence or activity place")
     disliked_food: list[str] = Field(description="Food user dislikes or has allergy to")
     preferred_food: list[str] = Field(description="Food user prefers")
+    age: int | None = Field(description="user's aproximate age.", ge=0, le=100)
+    gender: Literal["male", "female", "undefined"] = Field(
+        description="user's gender",
+        default="undefined",
+    )
 
 class TrainigModel(BaseModel):
-    trainig_type: Literal["gym", "outside", "recovery"] = Field(description="training type to route request among trainer agents.")
+    trainig_type: Literal["gym", "outside", "recovery"] = Field(
+        description="training type to route request among trainer agents.",
+    )
     warm_up_excercies: list[str] = Field(description="list of warm up training excercices and clarifications.")
     main_excercies: list[str] = Field(description="list of main excercices and clarifications to them.")
-    hitch_excercies: list[str] = Field(description="list of hitch excercices to slow down after the main excercices and clarifications to them.")
+    hitch_excercies: list[str] = Field(
+        description="list of hitch excercices to slow down after the main excercices and clarifications to them.",
+    )
     training_time: int = Field(
         description="total training time in minutes",
         le=300,

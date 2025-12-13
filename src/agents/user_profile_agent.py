@@ -1,13 +1,4 @@
-from collections.abc import Sequence
-from typing import (
-    Annotated,
-    TypedDict,
-)
-
-from langchain_core.messages import (
-    AIMessage,
-    BaseMessage,
-)
+from langchain_core.messages import AIMessage
 from langchain_core.output_parsers import PydanticOutputParser
 from langchain_core.prompts import PromptTemplate
 from langgraph.graph import (
@@ -15,24 +6,18 @@ from langgraph.graph import (
     START,
     StateGraph,
 )
-from langgraph.graph.message import add_messages
 
-from src.agents.base_agent import BaseAgent
-from src.const.const import LLM_RETRY
-from src.const.models import MessageTopics, User
-from src.const.prompts import (
+from const.agent_states import AgentState
+from const.const import LLM_RETRY
+from const.models import MessageTopics, User
+from const.prompts import (
     message_topics_extraction_prompt,
     user_profile_extraction_prompt,
     valid_question_prompt,
 )
+from utils.message_utils import get_last_human_message
 
-class AgentState(TypedDict):
-    messages: Annotated[Sequence[BaseMessage], add_messages]
-    user_profile: User | None
-    valid: bool
-    error: str | None
-    system_message: str | None
-    message_topics: MessageTopics | None
+from .base_agent import BaseAgent
 
 class UserProfileAgent(BaseAgent):
     def __init__(self, llm) -> None:
@@ -51,9 +36,10 @@ class UserProfileAgent(BaseAgent):
             input_variables=["message"],
             partial_variables={"format_instructions": self.message_topics_parser.get_format_instructions()},
         )
+        self._compile_graph()
 
     def _compile_graph(self) -> None:
-        graph = StateGraph(dict)
+        graph = StateGraph(AgentState)
 
         # NOTE: those two call's could be a single llm call but I wrote `validate_topic` before
         # and i had to add some parameter if I should call trainer and/or food agents.
@@ -80,20 +66,24 @@ class UserProfileAgent(BaseAgent):
         self.graph = graph.compile()
 
     def validate_topic(self, state: AgentState) -> AgentState:
-        message_text = _get_last_human_message(state["messages"])
-
+        message_text = get_last_human_message(state["messages"])
         prompt = valid_question_prompt.format(
             message=message_text,
         )
 
         response = self.llm.invoke(prompt).content.strip().lower()
-        new_message = AIMessage(content=response)
-        if response == "true":
-            return {**state, "valid": True}
+        ai_message = AIMessage(content=response)
+        # TODO(Gleb): use pydantic model
+        if response == "true" or response == "yes":
+            return {
+                **state,
+                "messages": [ai_message],
+                "valid": True,
+            }
         else:
             return {
                 **state,
-                "messages": [new_message],
+                "messages":[ai_message],
                 "valid": False,
                 "system_message": (
                     "Sorry, I'm jsut a training agent and my boss doesn't allow me "
@@ -102,55 +92,50 @@ class UserProfileAgent(BaseAgent):
             }
 
     def extract_topics(self, state: AgentState) -> AgentState:
-        message_text = _get_last_human_message(state["messages"])
+        message_text = get_last_human_message(state["messages"])
         message_topic_extraction_chain = self.message_topics_prompt_template | self.llm | self.message_topics_parser
-        # TODO(Gleb): check how it works on fail
         for _ in range(LLM_RETRY):
             try:
-                parsed_user = message_topic_extraction_chain.invoke({"message": message_text})
+                parsed_topics = message_topic_extraction_chain.invoke({"message": message_text})
+                # ai_message = AIMessage(content=parsed_topics)
+
                 return {
                     **state,
-                    "message_topics": MessageTopics.model_validate_json(**parsed_user),
+                    # "messages": [ai_message],
+                    "message_topics": parsed_topics,
                 }
             except:
                 message_text += " "  # NOTE: abuse llm caching
 
-            # TODO(Gleb): add AI message
-            return {
-                **state,
-                "message_topics": None,
-            }
+        return {
+            **state,
+            "message_topics": None,
+        }
 
     def route_after_validation(self, state: AgentState) -> str:
         return "continue" if state.get("valid") else "invalid_request"
 
     def extract_and_validate_data(self, state: AgentState) -> AgentState:
-        message_text = _get_last_human_message(state["messages"])
+        message_text = get_last_human_message(state["messages"])
 
         user_parser_chain = self.user_prompt_template | self.llm | self.user_parser
 
-        # TODO(Gleb): check how it works on fail
         for _ in range(LLM_RETRY):
             try:
                 parsed_user = user_parser_chain.invoke({"message": message_text})
+                # ai_message = AIMessage(content=parsed_user.content)
                 return {
                     **state,
-                    "user_profile": User.model_validate_json(**parsed_user),
+                    # "messages": [ai_message],
+                    "user_profile": parsed_user,
                 }
             except:
                 message_text += " "  # NOTE: abuse llm caching
 
-            # TODO(Gleb): add AI message
-            return {
-                **state,
-                "user_profile": None,
-            }
+        return {
+            **state,
+            "user_profile": None,
+        }
 
     def handle_invalid_input(self, state: AgentState) -> AgentState:
         return state
-
-def _get_last_human_message(messages: Sequence[BaseMessage]) -> str | None:
-    for message in reversed(messages):
-        if hasattr(message, "type") and message.type == "human":
-            return message["content"]
-    return None

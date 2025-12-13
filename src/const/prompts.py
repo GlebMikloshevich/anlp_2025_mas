@@ -7,14 +7,15 @@ valid_question_prompt = (
     "Examples:\n"
     '- "I want to lose weight" - true\n'
     '- "Best chicken recipe" - true\n'
+    '- "I want to build muscles" - true\n'
     "- \"What's the weather?\" - false\n"
-    '- "Tell me a joke" - false\n\n\n'
+    '- "Tell me a joke" - false\n\n'
     "return only true of false"
 )
 
 user_profile_extraction_prompt = (
     "Extract user profile data from this message.\n"
-    "Use null for missing fields.\n"
+    "Use None for missing fields.\n"
 
     "Message: {message}\n\n"
 
@@ -22,14 +23,23 @@ user_profile_extraction_prompt = (
     "Return only json."
 )
 
-
 message_topics_extraction_prompt = (
     "Analyze the message and answer on questions:.\n"
     "message contains information about training, message contains information about diet"
-    "Use null for missing fields.\n"
+    "Use False for missing fields.\n"
 
     "Message: {message}\n\n"
 
     "{format_instructions}.\n"
     "Return only json."
+)
+
+generate_goal_prompt = (
+    "You're a lifecoach. Based on used request. You generate goal that alligs with his goal. For example:\n"
+    "1) I have a back pain -> muscle strengthening\n"
+    "2) I fell from bike and my wrist hurt -> injury recovery and muscle strengtening\n"
+    "3) I wan't to get in shape till summer -> get in shape\n\n"
+
+    "The goal can be more complex.\n"
+    "user message: {message}"
 )
