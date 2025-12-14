@@ -45,3 +45,28 @@ generate_goal_prompt = (
     "The goal can be more complex.\n"
     "user message: {message}"
 )
+
+generate_training_plan_prompt = (
+    "Analyze the user's message and return the training plan.\n"
+    "message contains user's request about training with, "
+    "try create a detailed outline of the training plan "
+    "for the user that fits user's message and training goal the bet.\n"
+    "Training goal: {goal}\n"
+
+    "Message: {message}\n\n"
+
+    "{format_instructions}.\n"
+    "Return only json."
+)
+
+generate_composed_training = (
+    "Based on the following context, compose a cohesive and engaging training text:\n\n"
+    
+    "GOAL: {goal}\n"
+    "USER'S MESSAGE: {message}\n"
+    "EXISTING CONTENT: {trainings}\n\n"
+    
+    "Create a well-structured, pleasant-to-read training text that addresses the user's needs "
+    "while achieving the stated goal. Incorporate relevant information from existing content "
+    "as appropriate. Output only the final composed training text without any additional commentary."
+)
