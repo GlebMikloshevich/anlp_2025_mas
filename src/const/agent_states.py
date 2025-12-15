@@ -21,3 +21,4 @@ class AgentState(TypedDict):
     trainings: list[TrainigModel] | None
     training_text: str | None
     goal: str | None
+    training_error: bool | None

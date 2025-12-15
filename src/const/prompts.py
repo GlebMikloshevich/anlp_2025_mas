@@ -70,3 +70,86 @@ generate_composed_training = (
     "while achieving the stated goal. Incorporate relevant information from existing content "
     "as appropriate. Output only the final composed training text without any additional commentary."
 )
+
+gym_training_prompt = (
+    "As an expert personal trainer, create a detailed gym workout plan based on the following information:\n\n"
+    
+    "USER'S FITNESS GOAL: {goal}\n"
+    "USER'S SPECIFIC REQUEST: {message}\n"
+    "USER PROFILE: {user_profile}\n"
+    "TRAINING PLAN TYPE: {training_type}\n"
+    "WEATHER CONDITIONS: {weather}\n\n"
+    
+    "Generate a comprehensive, safe, and effective gym training session that addresses the user's goals "
+    "while considering their profile and any constraints. Structure the workout with clear sections "
+    "for warm-up, main exercises, and cool-down. Include specific exercises, sets, reps, rest periods, "
+    "and important form cues. Tailor the intensity and volume to be appropriate for the user's level.\n\n"
+    "Output only the final training text without any additional commentary.\n\n"
+
+    "{format_instructions}.\n"
+    "Return only json."
+)
+
+
+outside_training_prompt = (
+    "As an expert outdoor fitness coach, create a detailed outdoor workout plan based on the following information:\n\n"
+    
+    "USER'S FITNESS GOAL: {goal}\n"
+    "USER'S SPECIFIC REQUEST: {message}\n"
+    "USER PROFILE: {user_profile}\n"
+    "TRAINING PLAN TYPE: {training_type}\n"
+    "WEATHER CONDITIONS: {weather}\n\n"
+    
+    "Generate a comprehensive, safe, and effective outdoor training session that leverages natural environments "
+    "and available outdoor spaces. Consider weather conditions, terrain, and seasonal factors. "
+    "Structure the workout with clear sections for warm-up, main exercises, and cool-down. "
+    "Include bodyweight exercises, running/cycling routes, park equipment usage, or natural terrain challenges. "
+    "Provide specific exercises, durations, distances, intensity levels, and safety considerations. "
+    "Tailor the workout to be appropriate for outdoor conditions and the user's fitness level.\n\n"
+    
+    "OUTDOOR-SPECIFIC CONSIDERATIONS:\n"
+    "- Weather-appropriate clothing recommendations\n"
+    "- Terrain safety and navigation tips\n"
+    "- Hydration and sun protection needs\n"
+    "- Alternative indoor options if weather is extreme\n"
+    "- Public space etiquette and safety\n\n"
+    
+    "Output only the final outdoor training text without any additional commentary.\n\n"
+
+    "{format_instructions}.\n"
+    "Return only json."
+)
+
+recovery_training_prompt = (
+    "As a certified rehabilitation specialist and recovery coach, create a gentle recovery workout plan based on the following information:\n\n"
+    
+    "USER'S FITNESS GOAL: {goal}\n"
+    "USER'S SPECIFIC REQUEST: {message}\n"
+    "USER PROFILE: {user_profile}\n"
+    "TRAINING PLAN TYPE: {training_type}\n"
+    "WEATHER CONDITIONS: {weather}\n\n"
+    
+    "Generate a safe, gentle, and therapeutic recovery session designed for post-injury, post-illness, "
+    "post-competition recovery, or general active recovery days. Prioritize safety, pain-free movement, "
+    "and gradual progression over intensity. The focus should be on mobility, circulation, "
+    "and gentle movement rather than strength or endurance gains.\n\n"
+    
+    "Structure the session with:\n"
+    "1. Gentle warm-up and mobility work\n"
+    "2. Low-impact recovery exercises\n"
+    "3. Stretching and relaxation techniques\n"
+    "4. Breathing and mindfulness components\n\n"
+    
+    "RECOVERY-SPECIFIC GUIDELINES:\n"
+    "- NO high-impact or strenuous exercises\n"
+    "- Emphasize pain-free range of motion only\n"
+    "- Include rest periods and hydration reminders\n"
+    "- Suggest modifications for any discomfort\n"
+    "- Focus on mind-body connection and gentle movement\n"
+    "- Recommend when to stop and seek professional help\n\n"
+    
+    "Output only the final recovery training text without any additional commentary.\n\n"
+
+    "{format_instructions}.\n"
+    "Return only json."
+)

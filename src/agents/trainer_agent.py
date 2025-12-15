@@ -56,8 +56,27 @@ class TrainerAgent(BaseAgent):
         self.training_plan_prompt_template = PromptTemplate(
             template=generate_training_plan_prompt,
             input_variables=["goal", "message"],
-            partial_variables={"format_instructions": self.message_topics_parser.get_format_instructions()},
+            partial_variables={"format_instructions": self.training_plan_parser.get_format_instructions()},
+        )
 
+        self.training_parser = PydanticOutputParser(pydantic_object=TrainigModel)
+
+        self.gym_training_prompt_template = PromptTemplate(
+            template=generate_training_plan_prompt,
+            input_variables=["goal", "message", "user_profile", "training_type", "weather"],
+            partial_variables={"format_instructions": self.training_parser.get_format_instructions()},
+        )
+
+        self.outside_training_prompt_template = PromptTemplate(
+            template=generate_training_plan_prompt,
+            input_variables=["goal", "message", "user_profile", "training_type", "weather"],
+            partial_variables={"format_instructions": self.training_parser.get_format_instructions()},
+        )
+
+        self.recovery_training_prompt_template = PromptTemplate(
+            template=generate_training_plan_prompt,
+            input_variables=["goal", "message", "user_profile", "training_type", "weather"],
+            partial_variables={"format_instructions": self.training_parser.get_format_instructions()},
         )
 
         self._compile_graph()
@@ -74,9 +93,9 @@ class TrainerAgent(BaseAgent):
         graph.add_node("training_planner", self.generate_training_plan)
 
         # NOTE: graph is routed after `training_planner` based on TrainigModel.trainig_type
-        graph.add_node("gym_training_generator", self.generate_training) # TODO(Gleb): implement
-        graph.add_node("outside_training_generator", self.generate_training) # TODO(Gleb): implement
-        graph.add_node("reconvery_training_generator", self.generate_training) # TODO(Gleb): implement
+        graph.add_node("gym_training_generator", self.generate_gym_training)
+        graph.add_node("outside_training_generator", self.generate_outside_training)
+        graph.add_node("reconvery_training_generator", self.generate_recovery_training)
 
         graph.add_node("training_composer", self.compose_training)
 
@@ -156,7 +175,6 @@ class TrainerAgent(BaseAgent):
             **state,
         }
 
-
     def compose_training(self, state: AgentState) -> AgentState:
         user_message = get_last_human_message(state["messages"])
         trainigs_text = ""
@@ -167,5 +185,105 @@ class TrainerAgent(BaseAgent):
             goal=state.get("goal", ""),
             trainings=trainigs_text,
         )
+
         state["training_text"] = self.llm.invole(prompt)
         return state
+
+    def generate_gym_training(self, state: AgentState) -> AgentState:
+        message_text = get_last_human_message(state["messages"])
+        gym_training_chain = self.gym_training_prompt_template | self.llm | self.training_parser
+
+        training_plan = state.get("training_plan", None) # mandatory
+        training_plan_description = training_plan.training_plan_description if training_plan else ""
+
+        user_profile = state.get("user_profile", None)
+        user_profile_summary = user_profile.training_summary if user_profile else ""
+        goal = state.get("goal", "")
+        weather = state.get("weather", None)
+        weather_summary = str(weather) if weather else ""
+
+        for _ in range(LLM_RETRY):
+            try:
+                training_text = gym_training_chain.invoke({
+                    "message": message_text,
+                    "training_plan": training_plan_description,
+                    "user": user_profile_summary,
+                    "goal": goal,
+                    "weather": weather_summary,
+                })
+                return {
+                    **state,
+                    "training_text": training_text,
+                }
+            except:
+                message_text += " "  # NOTE: abuse llm caching
+        return {
+            **state,
+            "training_error": True,
+        }
+
+    def generate_outside_training(self, state: AgentState) -> AgentState:
+        message_text = get_last_human_message(state["messages"])
+        outside_training_chain = self.outside_training_prompt_template | self.llm | self.training_parser
+
+        training_plan = state.get("training_plan", None) # mandatory
+        training_plan_description = training_plan.training_plan_description if training_plan else ""
+
+        user_profile = state.get("user_profile", None)
+        user_profile_summary = user_profile.training_summary if user_profile else ""
+        goal = state.get("goal", "")
+        weather = state.get("weather", None)
+        weather_summary = str(weather) if weather else ""
+
+        for _ in range(LLM_RETRY):
+            try:
+                training_text = outside_training_chain.invoke({
+                    "message": message_text,
+                    "training_plan": training_plan_description,
+                    "user": user_profile_summary,
+                    "goal": goal,
+                    "weather": weather_summary,
+                })
+                return {
+                    **state,
+                    "training_text": training_text,
+                }
+            except:
+                message_text += " "  # NOTE: abuse llm caching
+        return {
+            **state,
+            "training_error": True,
+        }
+
+    def generate_recovery_training(self, state: AgentState) -> AgentState:
+        message_text = get_last_human_message(state["messages"])
+        recovery_training_chain = self.recovery_training_prompt_template | self.llm | self.training_parser
+
+        training_plan = state.get("training_plan", None) # mandatory
+        training_plan_description = training_plan.training_plan_description if training_plan else ""
+
+        user_profile = state.get("user_profile", None)
+        user_profile_summary = user_profile.training_summary if user_profile else ""
+        goal = state.get("goal", "")
+        weather = state.get("weather", None)
+        weather_summary = str(weather) if weather else ""
+
+        for _ in range(LLM_RETRY):
+            try:
+                training_text = recovery_training_chain.invoke({
+                    "message": message_text,
+                    "training_plan": training_plan_description,
+                    "user": user_profile_summary,
+                    "goal": goal,
+                    "weather": weather_summary,
+                })
+                return {
+                    **state,
+                    "training_text": training_text,
+                }
+            except:
+                message_text += " "  # NOTE: abuse llm caching
+        return {
+            **state,
+            "training_error": True,
+        }
