@@ -18,7 +18,7 @@ class AgentState(TypedDict):
     message_topics: MessageTopicsModel | None
     weather: WeatherModel | None # ToDo(Gleb): redo, use date
     training_plan: TrainingPlanModel | None
-    trainings: list[TrainigModel] | None
+    trainings: TrainigModel | None
     training_text: str | None
     goal: str | None
     training_error: bool | None
