@@ -7,15 +7,15 @@ from langgraph.graph import (
     StateGraph,
 )
 
-from const.agent_states import AgentState
-from const.const import LLM_RETRY
-from const.models import MessageTopicsModel, User, ValidTopicModel
-from const.prompts import (
+from src.const.agent_states import AgentState
+from src.const.const import LLM_RETRY
+from src.const.models import MessageTopicsModel, User, ValidTopicModel
+from src.const.prompts import (
     message_topics_extraction_prompt,
     user_profile_extraction_prompt,
     valid_question_prompt,
 )
-from utils.message_utils import get_last_human_message
+from src.utils.message_utils import get_last_human_message
 
 from .base_agent import BaseAgent
 
@@ -90,7 +90,7 @@ class UserProfileAgent(BaseAgent):
             **state,
             "valid": False,
             "system_message": (
-                "Sorry, I'm jsut a training agent and my boss doesn't allow me "
+                "Sorry, I'm just a training agent and my boss doesn't allow me "
                 "to answer questions other than training and diet =("
             ),
         }

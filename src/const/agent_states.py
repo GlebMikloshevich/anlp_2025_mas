@@ -7,7 +7,7 @@ from typing import (
 from langchain_core.messages import BaseMessage
 from langgraph.graph.message import add_messages
 
-from const.models import MessageTopicsModel, User, WeatherModel, TrainingPlanModel, TrainigModel
+from src.const.models import MessageTopicsModel, User, WeatherModel, TrainingPlanModel, TrainigModel, MealModel, DietaryPlanModel, DailyMealModel
 
 class AgentState(TypedDict):
     messages: Annotated[Sequence[BaseMessage], add_messages]
@@ -22,3 +22,9 @@ class AgentState(TypedDict):
     training_text: str | None
     goal: str | None
     training_error: bool | None
+    dietary_goal: str | None
+    dietary_plan: DietaryPlanModel | None
+    daily_meal: DailyMealModel | None
+    meals: list[MealModel] | None
+    food_text: str | None
+    food_error: bool | None

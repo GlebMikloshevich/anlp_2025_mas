@@ -11,20 +11,20 @@ from langgraph.graph import (
     StateGraph,
 )
 
-from agents.base_agent import BaseAgent
-from const.agent_states import AgentState
-from const.const import LLM_RETRY, current_weather_city_url
-from const.models import (
+from src.agents.base_agent import BaseAgent
+from src.const.agent_states import AgentState
+from src.const.const import LLM_RETRY, current_weather_city_url
+from src.const.models import (
     TrainigModel,
     TrainingPlanModel,
     WeatherModel,
 )
-from const.prompts import (
+from src.const.prompts import (
     generate_composed_training,
     generate_goal_prompt,
     generate_training_plan_prompt,
 )
-from utils.message_utils import get_last_human_message
+from src.utils.message_utils import get_last_human_message
 
 class TrainerAgent(BaseAgent):
     def __init__(self, llm) -> None:

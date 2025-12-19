@@ -11,6 +11,20 @@ class MealModel(BaseModel):
     carbs: int | None
     fats: int | None
 
+    @property
+    def summary(self) -> str:
+        
+        ''.join([ingredient for ingredient in self.ingredients])
+        return (
+            f"{self.name}\n"
+            f"calories: {self.calories}\n"
+            f"proteins: {self.proteins}\n"
+            f"fats: {self.fats}\n"
+            f"carbs: {self.carbs}\n\n"
+            "ingredients:\n"
+            f"{''.join([ingredient for ingredient in self.ingredients])}"
+            f"{self.instructions}"
+        )
 
 class User(BaseModel):
     training_target: str = Field(description="User's fitness or training goal")
@@ -42,6 +56,27 @@ class User(BaseModel):
             profile_parts.append(f"Avoids: {activities}")
 
         return "\n".join(profile_parts)
+
+    @property
+    def food_summary(self) -> str:
+        parts = []
+
+        if self.age is not None:
+            parts.append(f"Age: {self.age}")
+        if self.gender != "undefined":
+            parts.append(f"Gender: {self.gender}")
+        if self.city:
+            parts.append(f"City: {self.city}")
+
+        parts.append(f"Training Target: {self.training_target}")
+
+        if self.preferred_food:
+            parts.append(f"Preferred Food: {', '.join(self.preferred_food)}")
+
+        if self.disliked_food:
+            parts.append(f"Disliked Food: {', '.join(self.disliked_food)}")
+
+        return "\n".join(parts)
 
 class TrainigModel(BaseModel):
     warm_up_exercises: list[str] = Field(description="list of warm up training exercises and clarifications.")
@@ -117,8 +152,29 @@ class WeatherModel(BaseModel):
         return f"{temp_str}{' - ' if cond_str else ''}{cond_str}"
 
 class MessageTopicsModel(BaseModel):
-    training: bool = Field("The message contains a question about training activity.")
-    food: bool = Field("The message contains information about food.")
+    training: bool = Field(description="The message contains a question about training activity.")
+    food: bool = Field(description="The message contains information about food.")
 
 class ValidTopicModel(BaseModel):
-    valid: bool = Field("Topic is valid or not.")
+    valid: bool = Field(description="Topic is valid or not.")
+
+class DietaryPlanModel(BaseModel):
+    plan_type: Literal["weight_loss", "muscle_gain", "maintenance", "vegan", "keto", "mediterranean"]
+    plan_description: str
+    daily_calories: int
+    dietary_restrictions: list[str] = []
+
+    @property
+    def plan_summary(self) -> str:
+        return (
+            f"plan type: {self.plan_type}"
+            f"plan description: {self.plan_description}"
+            f"daily calories: {self.daily_calories}"
+            f"dietary restrictions: {', '.join(self.dietary_restrictions)}"
+        )
+
+class DailyMealModel(BaseModel):
+    breakfast: list[MealModel] | None
+    lunch: list[MealModel] | None
+    dinner: list[MealModel] | None
+    snack: list[MealModel] | None

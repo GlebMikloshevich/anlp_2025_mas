@@ -153,3 +153,14 @@ recovery_training_prompt = (
     "{format_instructions}.\n"
     "Return only json."
 )
+
+
+final_result_prompt = (
+    "Compose a comprehensive and friendly trainig and daily meal plan.\n\n"
+
+    "User Request: {user_message}\n\n"
+    "Training plan: {training_text}\n\n"
+    "Food plan: {food_text}\n\n"
+    "Write an engaging text.\n"
+    "Make it practical, actionable, and supportive:"
+)
