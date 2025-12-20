@@ -116,7 +116,7 @@ class TrainerAgent(BaseAgent):
         kelvins_to_celsius = -273.15
         if state["user_profile"] and state["user_profile"].city:
             querry = current_weather_city_url.format(
-                city=state["user_profile"].city.city,
+                city=state["user_profile"].city,
                 api_key=os.environ.get("OPEN_WEATHER_MAP_API_KEY", ""),
             )
             try:
