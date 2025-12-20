@@ -1,26 +1,12 @@
 Personalized training MAS 
 
 
-* training part
-    plans trainings in general.
-    tools:
-    * weather forecast
-    ---
-    agents:
-    * planner agent
-    * agent routing (routes training to one of the next agents)
-    * gym trainer
-    * outside workout trainer (if outside workout is allowed by weather)
-    * recovery trainer
+## Mermaid diagram
+<img src="./.raw/mermaid-diagram.png">
 
 
-* diet part:
-    1) food recommendtation
-    2) food planner
-    3) food cooking guide for a week
-    4) groceries list for a week
-
-
+I started with designing a system that will be accessed as a chat and not simply generate trainings and diet, but adjust with the user's progress. To finish everything in time, I decided to implement a simple MAS without stroing user's data but artifacts of this idea lies everywhere: db scheme, storing whole conversation, implemented api calls.
+ 
 database diagram:
 
 <img src="./.raw/db_diagram.png">
